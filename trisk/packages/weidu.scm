@@ -62,8 +62,8 @@ which mods to install and how to install them.")
      (origin
        (method git-fetch)
        (uri (git-reference
-             (url "https://github.com/WeiDUorg/elkhound")
-             (commit "a7eb4bb2151c00cc080613a770d37560f62a285c")))
+              (url "https://github.com/WeiDUorg/elkhound")
+              (commit "a7eb4bb2151c00cc080613a770d37560f62a285c")))
        (file-name (git-file-name name version))
        (sha256
         (base32
@@ -183,16 +183,7 @@ mutable strings and cannot be updated to use modern OCaml string handling.")))
               (file-name (git-file-name name version))
               (sha256
                (base32
-                "126g7kvm9lrvi8wwaiwcj47afh08iw1ik2s0z34lg9va408ihm51"))
-              ;; (patches
-              ;;  (list
-              ;;   ;; Patch for OCaml 4.14 compatibility
-              ;;   (origin
-              ;;     (method url-fetch)
-              ;;     (uri "https://github.com/WeiDUorg/weidu/commit/bb90190d8bf7d102952c07d8288a7dc6c7a3322e.patch")
-              ;;     (sha256
-              ;;      (base32 "0cfywl6cza0kvaf84zplvw4m2zj0lvciw7mpyn22slckshhi8mc1")))))
-              ))
+                "126g7kvm9lrvi8wwaiwcj47afh08iw1ik2s0z34lg9va408ihm51"))))
     (build-system gnu-build-system)
     (arguments
      (list
@@ -206,30 +197,15 @@ mutable strings and cannot be updated to use modern OCaml string handling.")))
 
           (add-after 'unpack 'patch-and-config
             (lambda* (#:key inputs #:allow-other-keys)
-              ;; Create Configuration file from sample
-              ;; (copy-file "sample.Configuration" "Configuration")
-
               ;; Set correct paths in Configuration file
-              (let ((ocaml-bin (string-append (assoc-ref inputs "ocaml-unsafe-string") "/bin"))
-                    (elkhound (search-input-file inputs "/bin/elkhound")))
+              (let ((elkhound (search-input-file inputs "/bin/elkhound")))
                 (substitute* "Configuration"
-                  (("/usr/bin") ocaml-bin)
-                  (("/usr/local/bin") ocaml-bin)
                   ;; Point to actual elkhound binary
                   (("elkhound") elkhound)))
 
               ;; Create necessary build directories
               (mkdir-p "obj/.depend")
-              (mkdir-p "obj/x86_LINUX")
-
-              ;; Fix hashtbl compatibility issue with OCaml 4.14+
-              ;; This prevents "undefined reference to `caml_hash_univ_param'" errors
-              (let ((hashtbl-file "hashtbl-4.03.0/myhashtbl.ml"))
-                (substitute* hashtbl-file
-                  ;; Delete line 20, 21 and replace old_hash_param with hash_param
-                  (("external old_hash_param :") "")
-                  ((".*caml_hash_univ_param.*") "")
-                  (("old_hash_param") "hash_param")))))
+              (mkdir-p "obj/x86_LINUX")))
           (replace 'install
             (lambda _
               (let ((bin (string-append #$output "/bin"))
@@ -296,10 +272,10 @@ thousands of community mods relying on it.")
     (license license:gpl2)))
 
 (define-public weidu-latest
-  (let ((rev "53a40b9a659467b0282b2451d8fe858079dde8e6"))
+  (let ((rev "13f207b12833ce9bbbb119625a9b43b287738c52"))
     (package
       (name "weidu-latest")
-      (version (git-version "249" "1" (string-drop-right rev 33)))
+      (version (git-version "251" "1" (string-drop-right rev 33)))
       (source (origin
                 (method git-fetch)
                 (uri (git-reference
@@ -308,7 +284,7 @@ thousands of community mods relying on it.")
                 (file-name (git-file-name name version))
                 (sha256
                  (base32
-                  "12fvkrn2n4523cpv7sbhq9f9bw557cnmfwg0h2x2j2xn7wj7s3sf"))))
+                  "1m0g4mh882mycpynm56mqdfykd3x2ym6ljqz6vvwm5xnzhc87qxv"))))
       (build-system gnu-build-system)
       (arguments
        (list
@@ -323,11 +299,8 @@ thousands of community mods relying on it.")
             (add-after 'unpack 'patch-and-config
               (lambda* (#:key inputs #:allow-other-keys)
                 ;; Set correct paths in Configuration file
-                (let ((ocaml-bin (string-append (assoc-ref inputs "ocaml-unsafe-string") "/bin"))
-                      (elkhound (search-input-file inputs "/bin/elkhound")))
+                (let ((elkhound (search-input-file inputs "/bin/elkhound")))
                   (substitute* "Configuration"
-                    (("/usr/bin") ocaml-bin)
-                    (("/usr/local/bin") ocaml-bin)
                     ;; Point to actual elkhound binary
                     (("elkhound") elkhound)))
 
@@ -360,10 +333,8 @@ thousands of community mods relying on it.")
       (native-inputs (list elkhound
                            perl
                            which))
-
       (inputs (list ocaml-unsafe-string  ;  Weidu relias on unsafe strings!
                     zlib))
-
       (home-page "https://weidu.org/")
       (synopsis "InfinityEngine modding tool")
       (description
